@@ -76,8 +76,9 @@ if (typeof document !== "undefined") {
     }
 
     function renderizar() {
-      lista.replaceChildren();
-      TaskList.filtrarTareas(tareas, filtroActual).forEach(tarea => {
+      const tareasVisibles = TaskList.filtrarTareas(tareas, filtroActual);
+      const elementos = document.createDocumentFragment();
+      tareasVisibles.forEach(tarea => {
         const item = document.createElement("li");
         item.className = `tarea${tarea.completada ? " completada" : ""}`;
 
@@ -105,11 +106,12 @@ if (typeof document !== "undefined") {
         });
 
         item.append(check, texto, boton);
-        lista.append(item);
+        elementos.append(item);
       });
+      lista.replaceChildren(elementos);
       const pendientes = TaskList.contarPendientes(tareas);
       contador.textContent = `${pendientes} ${pendientes === 1 ? "tarea pendiente" : "tareas pendientes"}`;
-      listaVacia.hidden = TaskList.filtrarTareas(tareas, filtroActual).length > 0;
+      listaVacia.hidden = tareasVisibles.length > 0;
       listaVacia.textContent = tareas.length === 0
         ? "Todavía no tienes tareas"
         : "No hay tareas en esta categoría";

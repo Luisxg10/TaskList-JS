@@ -1,0 +1,32 @@
+name: Monitoreo de TaskList JS
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  disponibilidad:
+    name: Disponibilidad y tiempo de respuesta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar la aplicación pública
+        id: consulta
+        shell: bash
+        run: |
+          url="https://luisxg10.github.io/TaskList-JS/"
+          code=$(curl --silent --show-error --max-time 20 --output "$RUNNER_TEMP/tasklist.html" --write-out '%{http_code}' "$url")
+          metrics=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out 'ttfb=%{time_starttransfer}s total=%{time_total}s bytes=%{size_download}' "$url")
+          echo "HTTP $code | $metrics"
+          echo "HTTP $code | $metrics" >> "$GITHUB_STEP_SUMMARY"
+          test "$code" = "200"
+          grep -q 'TaskList JS | Tareas pendientes' "$RUNNER_TEMP/tasklist.html"
+          grep -q 'id="formulario-tarea"' "$RUNNER_TEMP/tasklist.html"
+          total=$(printf '%s' "$metrics" | sed -E 's/.*total=([0-9.]+)s.*/\1/')
+          awk -v total="$total" 'BEGIN { if (total > 3.0) exit 1 }'
+      - name: Registrar estado de monitoreo
+        if: always()
+        run: echo "Consulta programada a GitHub Pages; revisar el resultado del paso anterior para disponibilidad, contenido y tiempo total." >> "$GITHUB_STEP_SUMMARY"
