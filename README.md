@@ -39,13 +39,17 @@ npm test
 ## Liberación y despliegue continuo (semana 2)
 
 - **Versión inicial:** 1.0.0.
-- **Versión publicada actualmente:** 1.0.1.
+- **Versión publicada actualmente:** 1.0.2.
 - **Actualización publicada:** 1.0.1; aclara el botón de limpieza y moderniza las acciones del flujo para quitar advertencias de runtime obsoleto.
 - **Plataforma:** GitHub Pages, adecuada para esta aplicación estática porque utiliza HTML, CSS y JavaScript del lado del navegador y permite publicar sin servidor ni dependencias de ejecución.
 - **URL pública:** https://luisxg10.github.io/TaskList-JS/.
 - **Proceso:** cada cambio enviado a `main` ejecuta primero `npm test`. Solo si las pruebas pasan, GitHub Actions empaqueta `index.html`, `styles.css` y `app.js` y despliega el sitio. Las solicitudes de cambios ejecutan CI, pero no publican.
 - **Configuración:** `.github/workflows/ci.yml`; no requiere secretos ni variables de configuración para esta aplicación.
 - **Ejecución manual:** desde **Actions → Validación de TaskList JS → Run workflow**.
+
+## Monitoreo (semana 3)
+
+`.github/workflows/monitor.yml` consulta la URL pública cada hora y también admite ejecución manual. Registra código HTTP, tiempo hasta el primer byte y tiempo total; valida el título y formulario de la aplicación, y marca la ejecución como fallida si el sitio no responde, el contenido esperado falta o la respuesta tarda más de 3 segundos.
 
 La entrega documenta la primera publicación, la actualización 1.0.1, las ejecuciones exitosas de Actions y las pruebas funcionales posteriores al despliegue.
 
