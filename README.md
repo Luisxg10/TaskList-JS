@@ -72,3 +72,20 @@ TaskList_JS_Semana1/
 └── README.md
 ```
 
+
+## Evaluación de rendimiento (semana 3)
+
+Se utilizó Lighthouse en modo escritorio sobre el sitio publicado, con tres ejecuciones antes (1.0.1) y tres después (1.0.2). Los resultados reportados son medianas de las tres corridas. También se repitió siete veces una carga de una lista de 1,000 tareas con medición de `DOMContentLoaded` en el navegador y se hizo una ráfaga de 20 solicitudes HTTP simultáneas.
+
+| Métrica | Antes 1.0.1 | Después 1.0.2 | Lectura |
+|---|---:|---:|---|
+| Lighthouse | 100/100 | 100/100 | Sin cambio significativo |
+| First Contentful Paint (FCP) | 254 ms | 250 ms | Diferencia pequeña, dentro de variación normal |
+| Largest Contentful Paint (LCP) | 254 ms | 250 ms | Diferencia pequeña |
+| Total Blocking Time (TBT) | 0 ms | 0 ms | Sin bloqueo medido |
+| Solicitudes de red | 4 | 4 | Sin cambio |
+| Mediana de lista de 1,000 tareas, DOMContentLoaded | 52.7 ms | 47.7 ms | 9.5% menos en estas muestras |
+
+Las mediciones de listas grandes se traslapan (antes: 45.6–76.5 ms; después: 44.8–60.6 ms). Por tanto, la reducción de mediana es una mejora observada pequeña, no una garantía de mejora en todos los equipos. El control de concurrencia respondió a las 20 de 20 solicitudes con HTTP 200; el lote tardó 206.5 ms, p95 169.6 ms por solicitud. Estas pruebas tienen el alcance de una evaluación académica pequeña, no de una prueba de carga de producción.
+
+La mejora aplicada en `app.js` filtra una vez, crea los elementos dentro de `DocumentFragment` y actualiza el DOM con una sola operación. Dos oportunidades futuras son virtualizar listas muy extensas y cambiar a IndexedDB con escrituras asíncronas si aumenta el volumen de datos. La evaluación usó [Lighthouse](https://github.com/GoogleChrome/lighthouse) en modo escritorio.
